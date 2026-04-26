@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-11">
+        <div class="text-center mb-5">
+            <span class="hero-badge" style="background: rgba(18, 194, 233, 0.12); border-color: rgba(18, 194, 233, 0.28); color: #12c2e9;">
+                <i class="bi bi-bar-chart-fill"></i> Placement Dashboard
+            </span>
+            <h1 class="display-5 fw-bold mb-3" style="background: -webkit-linear-gradient(45deg, #12c2e9, #c471ed); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Placement Insights</h1>
+            <p class="text-light text-opacity-75">A quick overview of placement outcomes and key analysis charts.</p>
+        </div>
+
+        <div class="row g-4 mb-5 dashboard-stats">
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="text-white-50 small text-uppercase">Total Students</div>
+                    <div class="display-6 fw-bold text-white">{{ total_students }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="text-white-50 small text-uppercase">Placed</div>
+                    <div class="display-6 fw-bold" style="color:#38ef7d;">{{ placed_count }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="text-white-50 small text-uppercase">Not Placed</div>
+                    <div class="display-6 fw-bold" style="color:#ff5f6d;">{{ not_placed_count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap mb-5 justify-content-center dashboard-actions dashboard-actions-wrap">
+            <a href="{{ url_for('predictor') }}" class="btn btn-primary-custom">Open Predictor</a>
+            <a href="{{ url_for('ranking') }}" class="btn btn-primary-custom">View Ranking</a>
+            <a href="{{ url_for('filter_students') }}" class="btn btn-primary-custom">Filter Students</a>
+            <a href="{{ url_for('analysis') }}" class="btn btn-primary-custom">Skill Gap Analysis</a>
+        </div>
+
+        <div class="row g-5 dashboard-charts">
+            <div class="col-lg-6">
+                <div class="glass-card h-100 p-4">
+                    <h4 class="text-white mb-3">Placement Distribution</h4>
+                    <img src="data:image/png;base64,{{ placement_chart }}" alt="Placement distribution chart" class="img-fluid rounded">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card h-100 p-4">
+                    <h4 class="text-white mb-3">CGPA vs Placement</h4>
+                    <img src="data:image/png;base64,{{ cgpa_chart }}" alt="CGPA vs placement chart" class="img-fluid rounded">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card h-100 p-4">
+                    <h4 class="text-white mb-3">Skills vs Placement</h4>
+                    <img src="data:image/png;base64,{{ skills_chart }}" alt="Skills vs placement chart" class="img-fluid rounded">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card h-100 p-4">
+                    <h4 class="text-white mb-3">Correlation Heatmap</h4>
+                    <img src="data:image/png;base64,{{ heatmap_chart }}" alt="Correlation heatmap" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+
+        {% if metrics_data %}
+        <div class="glass-card p-4 mt-5 metrics-panel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <h4 class="text-white mb-0">Model Performance Summary</h4>
+                <span class="metrics-chip">Based on full dataset labels</span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="metric-tile">
+                        <div class="metric-label">Accuracy</div>
+                        <div class="metric-value">{{ '%.2f'|format(metrics_data.accuracy * 100) }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-tile">
+                        <div class="metric-label">Weighted Precision</div>
+                        <div class="metric-value">{{ '%.2f'|format(metrics_data.weighted_avg.precision * 100) }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-tile">
+                        <div class="metric-label">Error Rate</div>
+                        <div class="metric-value">{{ '%.2f'|format((1 - metrics_data.accuracy) * 100) }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="text-white mb-2">Confusion Matrix</h5>
+                <p class="metrics-help-text mb-3">
+                    Actual Outcome vs Model Prediction.
+                </p>
+                <div class="table-responsive confusion-grid-wrap">
+                    <table class="table confusion-grid mb-0">
+                        <thead>
+                            <tr>
+                                <th>Actual Outcome</th>
+                                <th colspan="2" class="text-center">Model Prediction</th>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th class="text-center">Not Placed</th>
+                                <th class="text-center">Placed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Not Placed</th>
+                                <td class="matrix-correct">
+                                    <span class="matrix-code">TN</span>
+                                    <span class="matrix-value">{{ metrics_data.confusion_breakdown.tn }}</span>
+                                </td>
+                                <td class="matrix-wrong">
+                                    <span class="matrix-code">FP</span>
+                                    <span class="matrix-value">{{ metrics_data.confusion_breakdown.fp }}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Placed</th>
+                                <td class="matrix-wrong">
+                                    <span class="matrix-code">FN</span>
+                                    <span class="matrix-value">{{ metrics_data.confusion_breakdown.fn }}</span>
+                                </td>
+                                <td class="matrix-correct">
+                                    <span class="matrix-code">TP</span>
+                                    <span class="matrix-value">{{ metrics_data.confusion_breakdown.tp }}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row g-3 mt-3 matrix-legend-grid">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="matrix-legend-card legend-correct">
+                            <span class="legend-badge">TN</span>
+                            <div class="legend-title">True Negative</div>
+                            <div class="legend-desc">Correctly predicted Not Placed</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="matrix-legend-card legend-correct">
+                            <span class="legend-badge">TP</span>
+                            <div class="legend-title">True Positive</div>
+                            <div class="legend-desc">Correctly predicted Placed</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="matrix-legend-card legend-wrong">
+                            <span class="legend-badge">FP</span>
+                            <div class="legend-title">False Positive</div>
+                            <div class="legend-desc">Predicted Placed but actually Not Placed</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="matrix-legend-card legend-wrong">
+                            <span class="legend-badge">FN</span>
+                            <div class="legend-title">False Negative</div>
+                            <div class="legend-desc">Predicted Not Placed but actually Placed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h5 class="text-white mb-2">Class-wise Performance</h5>
+                <p class="metrics-help-text mb-3">
+                    Simple view of how accurately the model performs for each student group.
+                </p>
+                <div class="table-responsive">
+                    <table class="table class-metrics-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student Group</th>
+                                <th>Accuracy of Predictions</th>
+                                <th>Detection Rate</th>
+                                <th>Overall Balance Score</th>
+                                <th>Number of Students</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in metrics_data.class_metrics %}
+                            <tr>
+                                <th>{{ row.label }}</th>
+                                <td>{{ '%.2f'|format(row.precision * 100) }}%</td>
+                                <td>{{ '%.2f'|format(row.recall * 100) }}%</td>
+                                <td>{{ '%.2f'|format(row.f1_score * 100) }}%</td>
+                                <td>{{ row.support }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="metrics-help-text mt-3 mb-0">
+                    The model performs well in identifying placed students (high detection rate), while maintaining strong overall accuracy.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

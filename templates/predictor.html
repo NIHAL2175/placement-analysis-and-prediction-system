@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="predictor-page">
+    <div class="predictor-shell">
+        <div class="predictor-hero text-center">
+            <h1>Predict Your Placement</h1>
+            <p>Fill in your details for a personalized placement score &amp; roadmap</p>
+        </div>
+
+        <div class="predictor-stepper" id="predictorStepper">
+            <div class="predictor-stepper-track"></div>
+            <div class="predictor-stepper-progress" id="predictorStepperProgress" style="width: 0%;"></div>
+            <div class="stepper-item active">
+                <div class="stepper-icon"><i class="bi bi-person-fill"></i></div>
+                <div class="stepper-title">Profile</div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                <div class="stepper-title">Academics</div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-icon"><i class="bi bi-code-slash"></i></div>
+                <div class="stepper-title">Skills</div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-icon"><i class="bi bi-briefcase-fill"></i></div>
+                <div class="stepper-title">Experience</div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-icon"><i class="bi bi-globe2"></i></div>
+                <div class="stepper-title">Certificates</div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" class="predictor-card" id="predictorWizardForm">
+            <input type="hidden" name="specified_skills" id="specifiedSkillsHidden" value="">
+
+            <div class="form-step active" data-step="1">
+                <h5 class="predictor-step-heading">1. Profile</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ user_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@gmail.com" pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$" title="Enter a valid email address (example: name@gmail.com)" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Branch / Department</label>
+                        <div class="predictor-custom-select" data-custom-select>
+                            <input type="hidden" name="branch" data-custom-value data-validate-hidden="true">
+                            <button type="button" class="predictor-select-trigger" data-select-trigger aria-expanded="false">
+                                <span data-select-label>Select Branch</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <div class="predictor-select-menu" data-select-menu>
+                                <button type="button" data-value="CSE">CSE</button>
+                                <button type="button" data-value="IT">IT</button>
+                                <button type="button" data-value="ECE">ECE</button>
+                                <button type="button" data-value="EEE">EEE</button>
+                                <button type="button" data-value="MECH">MECH</button>
+                                <button type="button" data-value="CIVIL">CIVIL</button>
+                                <button type="button" data-value="AIML">AIML</button>
+                                <button type="button" data-value="DS">Data Science</button>
+                                <button type="button" data-value="OTHER">Other</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Year of Study</label>
+                        <div class="predictor-custom-select" data-custom-select>
+                            <input type="hidden" name="year" data-custom-value data-validate-hidden="true">
+                            <button type="button" class="predictor-select-trigger" data-select-trigger aria-expanded="false">
+                                <span data-select-label>Select Year</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <div class="predictor-select-menu" data-select-menu>
+                                <button type="button" data-value="1">1st Year</button>
+                                <button type="button" data-value="2">2nd Year</button>
+                                <button type="button" data-value="3">3rd Year</button>
+                                <button type="button" data-value="4">4th Year</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="2">
+                <h5 class="predictor-step-heading">2. Academics</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">CGPA</label>
+                        <input type="number" name="cgpa" class="form-control text-center" placeholder="e.g. 8.5" min="0" max="10" step="0.01" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Active Backlogs</label>
+                        <input type="number" name="backlogs" class="form-control text-center" value="0" min="0" max="20" step="1" data-zero-default="true" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="3">
+                <h5 class="predictor-step-heading">3. Skills Matrix</h5>
+                <div class="skill-group-label">Core Skills</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="range-label" for="aptitude">Aptitude (%) <span class="range-value" data-range-value-for="aptitude">75</span></label>
+                        <input type="range" name="aptitude" id="aptitude" class="range-input" min="0" max="100" step="1" value="75" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="range-label" for="communication">Communication (%) <span class="range-value" data-range-value-for="communication">75</span></label>
+                        <input type="range" name="communication" id="communication" class="range-input" min="0" max="100" step="1" value="75" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="range-label" for="coding_skills">Coding Skills (%) <span class="range-value" data-range-value-for="coding_skills">75</span></label>
+                        <input type="range" name="coding_skills" id="coding_skills" class="range-input" min="0" max="100" step="1" value="75" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="range-label" for="dsa_score">DSA Score (%) <span class="range-value" data-range-value-for="dsa_score">75</span></label>
+                        <input type="range" name="dsa_score" id="dsa_score" class="range-input" min="0" max="100" step="1" value="75" required>
+                    </div>
+                </div>
+
+                <div class="skills-advanced-panel">
+                    <div class="skill-group-label mb-3">Advanced Skills (Optional)</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="range-label" for="ml_knowledge">ML Knowledge (%) <span class="range-value" data-range-value-for="ml_knowledge">0</span></label>
+                            <input type="range" name="ml_knowledge" id="ml_knowledge" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="range-label" for="system_design">System Design (%) <span class="range-value" data-range-value-for="system_design">0</span></label>
+                            <input type="range" name="system_design" id="system_design" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="range-label" for="dbms">DBMS (%) <span class="range-value" data-range-value-for="dbms">0</span></label>
+                            <input type="range" name="dbms" id="dbms" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="range-label" for="oops">OOPs (%) <span class="range-value" data-range-value-for="oops">0</span></label>
+                            <input type="range" name="oops" id="oops" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="range-label" for="cloud">Cloud / AWS (%) <span class="range-value" data-range-value-for="cloud">0</span></label>
+                            <input type="range" name="cloud" id="cloud" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="range-label" for="web_dev">Web Dev (%) <span class="range-value" data-range-value-for="web_dev">0</span></label>
+                            <input type="range" name="web_dev" id="web_dev" class="range-input" min="0" max="100" step="1" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="form-label" for="specifiedSkillsInput">Specified Skills (Comma-separated)</label>
+                    <input type="text" id="specifiedSkillsInput" class="form-control form-control-lg" placeholder="e.g. Python, SQL, React, AWS">
+                </div>
+            </div>
+
+            <div class="form-step" data-step="4">
+                <h5 class="predictor-step-heading">4. Experience</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Internships (Number)</label>
+                        <input type="number" name="internships" class="form-control form-control-lg predictor-number-input text-center" value="0" min="0" max="20" step="1" data-zero-default="true" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Projects (Number)</label>
+                        <input type="number" name="projects" class="form-control form-control-lg predictor-number-input text-center" value="0" min="0" max="20" step="1" data-zero-default="true" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="5">
+                <h5 class="predictor-step-heading">5. Global Certificates</h5>
+                <div class="upload-label">Upload Global Certificates</div>
+                <div class="certificate-dropzone">
+                    <input type="file" name="certificates" id="certificatesInput" class="certificate-input" multiple>
+                    <div class="certificate-dropzone-inner">
+                        <div class="certificate-dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                        <div class="certificate-dropzone-title">Drag &amp; Drop your files here</div>
+                        <div class="certificate-dropzone-subtitle">or click to browse</div>
+                        <div class="certificate-picker">
+                            <span class="certificate-picker-button">Choose Files</span>
+                            <span class="certificate-picker-text" id="certificateFileText">No file chosen</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="certificate-help">Upload recognized certifications (AWS, Google, Microsoft, etc.)</p>
+            </div>
+
+            <div class="predictor-actions">
+                <button type="button" class="btn btn-outline-light predictor-secondary-btn" id="prevStepBtn" style="display:none;">Back</button>
+                <button type="button" class="btn btn-primary-custom predictor-primary-btn" id="nextStepBtn">Next <i class="bi bi-arrow-right"></i></button>
+                <button type="submit" class="btn btn-primary-custom predictor-primary-btn predictor-submit-btn" id="submitWizardBtn" style="display:none;">Predict Result</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

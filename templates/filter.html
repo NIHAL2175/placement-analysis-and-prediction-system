@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-11">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h3 class="section-title mb-1" style="border-bottom:none;">Filtered Student Ranking</h3>
+                    <p class="text-white-50 mb-0">Results are sorted by placement probability in descending order.</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="text-white-50 small">Rows: {{ total_rows if total_rows is defined else rows|length }}</span>
+
+                </div>
+            </div>
+
+            <form method="GET" action="{{ url_for('filter_students') }}" class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Min CGPA</label>
+                    <input type="number" step="0.01" min="0" max="10" class="form-control" name="min_cgpa" value="{{ filters.min_cgpa if filters and filters.min_cgpa is not none else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Min Coding Skill Score</label>
+                    <input type="number" step="0.01" min="0" max="100" class="form-control" name="min_coding_skill_score" value="{{ filters.min_coding_skill_score if filters and filters.min_coding_skill_score is not none else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Min Internships</label>
+                    <input type="number" step="1" min="0" class="form-control" name="min_internships_count" value="{{ filters.min_internships_count if filters and filters.min_internships_count is not none else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Min Projects</label>
+                    <input type="number" step="1" min="0" class="form-control" name="min_projects_count" value="{{ filters.min_projects_count if filters and filters.min_projects_count is not none else '' }}">
+                </div>
+                <div class="col-12 d-flex gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary-custom">Apply Filters</button>
+                    <a href="{{ url_for('filter_students') }}" class="btn btn-primary-custom">Reset</a>
+                </div>
+            </form>
+
+            {% if message %}
+                <div class="alert alert-warning">{{ message }}</div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-glass align-middle">
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            <th class="text-uppercase small">{{ col.replace('_', ' ') }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            {% for col in columns %}
+                                {% if col == 'probability' %}
+                                <td>{{ '%.2f'|format(row[col]) }}%</td>
+                                {% else %}
+                                <td>{{ row[col] }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if total_pages is defined and total_pages > 1 %}
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-white-50 small">Page {{ page }} of {{ total_pages }}</span>
+                <div class="d-flex gap-2">
+                    {% if page > 1 %}
+                    <a class="btn btn-primary-custom btn-sm" href="{{ url_for('filter_students', min_cgpa=filters.min_cgpa, min_coding_skill_score=filters.min_coding_skill_score, min_internships_count=filters.min_internships_count, min_projects_count=filters.min_projects_count, page=page-1, per_page=per_page) }}">Previous</a>
+                    {% endif %}
+                    {% if page < total_pages %}
+                    <a class="btn btn-primary-custom btn-sm" href="{{ url_for('filter_students', min_cgpa=filters.min_cgpa, min_coding_skill_score=filters.min_coding_skill_score, min_internships_count=filters.min_internships_count, min_projects_count=filters.min_projects_count, page=page+1, per_page=per_page) }}">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-10">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="section-title mb-0" style="border-bottom:none;">Student Ranking</h3>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="text-white-50 small">Rows: {{ total_rows if total_rows is defined else rankings|length }}</span>
+
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-glass align-middle">
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            <th class="text-uppercase small">{{ col.replace('_', ' ') }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rankings %}
+                        <tr>
+                            {% for col in columns %}
+                                {% if col == 'probability' %}
+                                <td>{{ '%.2f'|format(row[col]) }}%</td>
+                                {% else %}
+                                <td>{{ row[col] }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if total_pages is defined and total_pages > 1 %}
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-white-50 small">Page {{ page }} of {{ total_pages }}</span>
+                <div class="d-flex gap-2">
+                    {% if page > 1 %}
+                    <a class="btn btn-primary-custom btn-sm" href="{{ url_for('ranking', page=page-1, per_page=per_page) }}">Previous</a>
+                    {% endif %}
+                    {% if page < total_pages %}
+                    <a class="btn btn-primary-custom btn-sm" href="{{ url_for('ranking', page=page+1, per_page=per_page) }}">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
