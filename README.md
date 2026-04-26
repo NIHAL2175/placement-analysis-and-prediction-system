@@ -41,7 +41,7 @@ User Input → Flask App → Preprocessing → ML Model → Prediction
                           ↓
                      Analytics Engine
                           ↓
-                 Dashboard / Ranking / Analysis
+             Dashboard / Ranking / Analysis
 ```
 
 ---
@@ -258,14 +258,3 @@ This project demonstrates:
 * Data visualization
 
 ---
-
-## 🧑‍🏫 Viva Questions (Quick Prep)
-
-* What is data leakage?
-* Why Random Forest?
-* Why probability instead of only prediction?
-* How is preprocessing handled?
-* What is confusion matrix?
-
----
-
